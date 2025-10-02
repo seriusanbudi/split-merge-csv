@@ -19,7 +19,11 @@ A TypeScript utility to merge and split CSV files with an interactive CLI interf
 ### General
 - 🌐 **UTF-8 BOM Support** - Proper encoding handling for international characters
 - ⚡ **Stream-based Processing** - Efficient memory usage for large files
-- 🎯 **Interactive CLI** - User-friendly prompts and progress indicators
+- 🎯 **Beautiful CLI** - Modern interface with @clack/prompts
+- ⌨️ **Arrow Key Navigation** - Select options without typing
+- 🔄 **Animated Spinners** - Real-time progress indicators
+- ✅ **Input Validation** - Real-time validation with helpful error messages
+- 🚫 **Graceful Cancellation** - Ctrl+C handling at any prompt
 
 ## Project Structure
 
@@ -60,67 +64,83 @@ Run the tool:
 pnpm start
 ```
 
-You'll see an interactive menu:
+You'll see a beautiful interactive menu with arrow-key navigation:
 ```
-🔧 CSV Tool - Select an operation:
-
-  1. Merge CSV files
-  2. Split CSV file
-
-📋 Enter your choice:
+┌  🔧 CSV Tool
+│
+◇  Found 28 CSV file(s)
+│
+◇  Select an operation
+│  ● Merge CSV files  (Combine multiple CSV files into one)
+│  ○ Split CSV file   (Split a large CSV into smaller chunks)
+│
+└
 ```
 
 ### Option 1: Merge CSV Files
 
 1. **Add CSV files** to the `source/` directory (can be in subdirectories)
-2. Select option `1` from the menu
+2. Select **Merge CSV files** from the menu (use arrow keys)
 3. Enter desired output filename (or press Enter for default `merged.csv`)
-4. The tool will scan, read, and merge all CSV files
+4. The tool will scan, read, and merge all CSV files with animated progress
 
 **Example Output:**
 ```
-💾 Enter output filename (default: merged.csv): holders
-
-🔍 Scanning source directory for CSV files...
-📁 Found 28 CSV file(s)
-
-📄 [1/28] Reading: file_1.csv
-   ✓ Loaded 10000 record(s)
+◇  Enter output filename
+│  merged.csv
+│
+◇  Found 28 CSV file(s)
+│
+◇  [1/28] Loaded 10000 record(s) from file_1.csv
+◇  [2/28] Loaded 10000 record(s) from file_2.csv
 ...
-📊 Total records merged: 274177
-💾 Writing merged data to output/holders.csv...
-✅ Successfully written to output/holders.csv
+│
+◇  Summary ──────────────────────╮
+│                                │
+│  Total records merged: 274177  │
+│                                │
+├────────────────────────────────╯
+│
+◇  Successfully written to output/merged.csv
+│
+└  ✨ Done!
 ```
 
 ### Option 2: Split CSV File
 
 1. **Add a CSV file** to the `source/` directory
-2. Select option `2` from the menu
-3. Choose which file to split from the list
-4. Enter the chunk size (number of records per file)
-5. The tool will split the file into multiple smaller files
+2. Select **Split CSV file** from the menu (use arrow keys)
+3. Choose which file to split using arrow keys
+4. Enter the chunk size (validated in real-time)
+5. The tool will split the file with progress indicators
 
 **Example Output:**
 ```
-🔍 Scanning source directory for CSV files...
-📁 Found 1 CSV file(s):
-
-  1. large_file.csv
-
-📄 Enter file number to process: 1
-
-✅ Selected: large_file.csv
-
-📖 Reading CSV file...
-📊 Total records: 274177
-
-✂️  Enter chunk size (number of records per file): 10000
-
-📦 Will create 28 file(s) with 10000 records each
-
-📄 [1/28] Writing: large_file_1.csv (10000 records)
+◇  Select a file to split
+│  ● large_file.csv (File 1)
+│
+◇  Loaded 274177 record(s)
+│
+◇  Enter chunk size (number of records per file)
+│  10000
+│
+◇  Split Plan ─────────────────────────────────────╮
+│                                                  │
+│  Will create 28 file(s) with 10000 records each  │
+│                                                  │
+├──────────────────────────────────────────────────╯
+│
+◇  [1/28] Written: large_file_1.csv (10000 records)
+◇  [2/28] Written: large_file_2.csv (10000 records)
 ...
-✅ Successfully split into 28 file(s) in output/
+│
+◇  Complete ──────────────────────────────────────╮
+│                                                 │
+│  Successfully split into 28 file(s) in output/  │
+│                                                 │
+├─────────────────────────────────────────────────╯
+│
+└  ✨ Done!
 ```
 
 ## How It Works
@@ -200,6 +220,7 @@ Writes CSV data to the output directory.
 
 ## Dependencies
 
+- **@clack/prompts** (^0.11.0) - Beautiful CLI prompts with modern UX
 - **csv-parse** (^6.1.0) - CSV parsing with stream support
 - **csv-stringify** (^6.6.0) - CSV generation with stream support
 - **tsx** (^4.20.6) - TypeScript execution

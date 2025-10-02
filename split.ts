@@ -1,61 +1,62 @@
 import { listSourceFileNames } from "./utils/file";
-import * as readline from "node:readline/promises";
-import { stdin as input, stdout as output } from "node:process";
 import { readCSV, writeCSV } from "./utils/csv";
+import * as p from "@clack/prompts";
 import path from "node:path";
 
 export async function split() {
-  console.log("🔍 Scanning source directory for CSV files...");
+  const s = p.spinner();
+  s.start("Scanning source directory");
   const fileNames = await listSourceFileNames();
+  s.stop(`Found ${fileNames.length} CSV file(s)`);
 
   if (fileNames.length === 0) {
-    console.log("❌ No CSV files found in source directory");
+    p.cancel("No CSV files found in source directory");
     return;
   }
 
-  console.log(`📁 Found ${fileNames.length} CSV file(s):\n`);
-
-  fileNames.forEach((file, index) => {
-    console.log(`  ${index + 1}. ${file}`);
+  const selectedFile = await p.select({
+    message: "Select a file to split",
+    options: fileNames.map((file, index) => ({
+      value: file,
+      label: file,
+      hint: `File ${index + 1}`,
+    })),
   });
 
-  const rl = readline.createInterface({ input, output });
-  const userInput = await rl.question("\n📄 Enter file number to process: ");
-  rl.close();
-
-  const fileIndex = parseInt(userInput.trim()) - 1;
-
-  if (isNaN(fileIndex) || fileIndex < 0 || fileIndex >= fileNames.length) {
-    console.log("❌ Invalid file number");
+  if (p.isCancel(selectedFile)) {
+    p.cancel("Operation cancelled");
     return;
   }
 
-  const selectedFile = fileNames[fileIndex];
-  console.log(`\n✅ Selected: ${selectedFile}`);
+  s.start("Reading CSV file");
+  const data = await readCSV(selectedFile as string);
+  s.stop(`Loaded ${data.length} record(s)`);
 
-  console.log("\n📖 Reading CSV file...");
-  const data = await readCSV(selectedFile);
-  console.log(`📊 Total records: ${data.length}`);
+  const chunkSizeInput = await p.text({
+    message: "Enter chunk size (number of records per file)",
+    placeholder: "10000",
+    validate: (value) => {
+      const num = parseInt(value);
+      if (isNaN(num) || num <= 0) {
+        return "Must be a positive number";
+      }
+    },
+  });
 
-  const rl2 = readline.createInterface({ input, output });
-  const chunkSizeInput = await rl2.question(
-    "\n✂️  Enter chunk size (number of records per file): "
-  );
-  rl2.close();
-
-  const chunkSize = parseInt(chunkSizeInput.trim());
-
-  if (isNaN(chunkSize) || chunkSize <= 0) {
-    console.log("❌ Invalid chunk size. Must be a positive number.");
+  if (p.isCancel(chunkSizeInput)) {
+    p.cancel("Operation cancelled");
     return;
   }
 
+  const chunkSize = parseInt(chunkSizeInput);
   const totalChunks = Math.ceil(data.length / chunkSize);
-  console.log(
-    `\n📦 Will create ${totalChunks} file(s) with ${chunkSize} records each\n`
+
+  p.note(
+    `Will create ${totalChunks} file(s) with ${chunkSize} records each`,
+    "Split Plan"
   );
 
-  const baseName = path.basename(selectedFile, path.extname(selectedFile));
+  const baseName = path.basename(selectedFile as string, path.extname(selectedFile as string));
 
   for (let i = 0; i < totalChunks; i++) {
     const start = i * chunkSize;
@@ -63,14 +64,15 @@ export async function split() {
     const chunk = data.slice(start, end);
 
     const chunkFileName = `${baseName}_${i + 1}.csv`;
-    console.log(
-      `📄 [${i + 1}/${totalChunks}] Writing: ${chunkFileName} (${
-        chunk.length
-      } records)`
+    s.start(
+      `[${i + 1}/${totalChunks}] Writing: ${chunkFileName} (${chunk.length} records)`
     );
 
     await writeCSV(chunkFileName, chunk);
+    s.stop(
+      `[${i + 1}/${totalChunks}] Written: ${chunkFileName} (${chunk.length} records)`
+    );
   }
 
-  console.log(`\n✅ Successfully split into ${totalChunks} file(s) in output/`);
+  p.note(`Successfully split into ${totalChunks} file(s) in output/`, "Complete");
 }
