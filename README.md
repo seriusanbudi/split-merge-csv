@@ -218,13 +218,45 @@ Writes CSV data to the output directory.
 
 **Returns:** `Promise<void>`
 
+## Testing
+
+The project includes comprehensive unit tests for core utilities.
+
+### Run Tests
+
+```bash
+# Run tests in watch mode
+pnpm test
+
+# Run tests once
+pnpm test:run
+
+# Run tests with UI
+pnpm test:ui
+```
+
+### Test Coverage
+
+Tests cover:
+- **File utilities** - Directory scanning, natural sorting, recursive/non-recursive modes
+- **CSV utilities** - Reading, writing, UTF-8 BOM handling, special characters
+- **Integration** - Read-write cycles, data preservation
+
+All tests use isolated environments to prevent interference.
+
 ## Dependencies
 
+### Production
 - **@clack/prompts** (^0.11.0) - Beautiful CLI prompts with modern UX
 - **csv-parse** (^6.1.0) - CSV parsing with stream support
 - **csv-stringify** (^6.6.0) - CSV generation with stream support
 - **tsx** (^4.20.6) - TypeScript execution
+
+### Development
+- **vitest** (^3.2.4) - Fast unit test framework
+- **@vitest/ui** (^3.2.4) - Visual test UI
 - **typescript** (^5.9.3) - TypeScript compiler
+- **@types/node** (^24.6.2) - Node.js type definitions
 
 ## License
 
